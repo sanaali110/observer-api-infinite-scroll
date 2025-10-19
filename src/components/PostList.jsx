@@ -1,23 +1,26 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { fetchData } from "./services";
+import { fetchData } from "../services";
 
 const PostsList = () => {
   /**https://www.freecodecamp.org/news/infinite-scrolling-in-react/ */
   const [posts, setPosts] = useState([]);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
   const observer = useRef();
-  //console.log("FetchPosts mounted");
 
-  useEffect(() => {
-    fetchData(page);
-  }, [page]);
+  // This is not required because adding dependecy in useEffect means,
+  // it will get called everytime when value of the page state changes.
+  // useEffect(() => {
+  //   fetchData(page);
+  // }, [page]);
 
   const loadMorePosts = async () => {
     setLoading(true);
-    const newPosts = await fetchData(page, 5);
-    setPosts((prevPosts) => [...prevPosts, ...newPosts]);
-    setLoading(false);
+    const newPosts = await fetchData(page * 5, 5);
+    setTimeout(() => {
+      setPosts((prevPosts) => [...prevPosts, ...newPosts]);
+      setLoading(false);
+    }, 3000)
   };
 
   useEffect(() => {
@@ -55,9 +58,10 @@ const PostsList = () => {
             <b>{item.email}</b>
           </p>
           <div>{item.body}</div>
-          {loading && <p>Loading...</p>}
+
         </div>
       ))}
+      {loading && <p>Loading...</p>}
     </div>
   );
 };
